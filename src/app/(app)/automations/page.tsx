@@ -26,15 +26,15 @@ const INSTANT = [
 ];
 
 const DAILY = [
-  { what: "Stale-task reminders", detail: `Tasks with no update for ${STALE_DAYS}+ day. One email per person. Reminder #2 warns admins will be told; from #${ESCALATE_AFTER} admins are CC'd. Stops as soon as they update. Skips tasks waiting on the brand.`, who: "Assignee (admins CC'd)" },
-  { what: "Deadline heads-up", detail: `Team deadlines in the next ${DEADLINE_ALERT_DAYS} days.`, who: "Assignee" },
-  { what: "Brand feedback nudge", detail: `A cut has been with the brand for ${BRAND_NUDGE_DAYS}+ days; repeats every ${BRAND_NUDGE_DAYS} days.`, who: "Brand client logins" },
+  { what: "“Your day” email (one per person)", detail: `ONE email each morning with everything: tasks with no update for ${STALE_DAYS}+ day, deadlines in the next ${DEADLINE_ALERT_DAYS} days, and subtasks due. Skips on-hold tasks and tasks waiting on the brand. Nothing is CC'd to admins.`, who: "Each team member" },
+  { what: "Daily digest (one per admin)", detail: `ONE email each morning: the admin's own tasks, people who haven't updated a task for ${ESCALATE_AFTER}+ days, everything late, and what's due today. On Mondays it also has the weekly report. Not sent on days with nothing to report.`, who: "Admins" },
+  { what: "Brand feedback nudge", detail: `One email per brand listing every cut that has been with them ${BRAND_NUDGE_DAYS}+ days; repeats every ${BRAND_NUDGE_DAYS} days.`, who: "Brand client logins" },
   { what: "Move to Completed", detail: `Projects closed ${ARCHIVE_AFTER_DAYS}+ days ago move to Completed.`, who: "—" },
-  { what: "Weekly report (Mondays)", detail: "Active, late, waiting on brand, delivered this week, due this week, top late projects.", who: "Admins" },
 ];
 
 const LABELS: Record<string, string> = {
-  reminders: "reminder emails",
+  digests: "emails sent",
+  reminders: "people with updates due",
   escalated: "escalated",
   deadlineAlerts: "deadline alerts",
   brandNudges: "brand nudges",
@@ -123,7 +123,7 @@ export default async function AutomationsPage() {
             </table>
           </div>
           <p className="mt-2 text-[12px] text-muted">
-            Run now sends the real reminders and emails, and includes the weekly report so you can see it any day. Running it more than once a day sends reminders again.
+            Each person gets at most one email a day. Run now only emails you a preview of the admin digest (with the weekly report); it changes nothing and emails no one else.
           </p>
         </section>
 
@@ -135,7 +135,8 @@ export default async function AutomationsPage() {
               let res: Record<string, unknown> = {};
               try { res = JSON.parse(r.result); } catch {}
               const parts = Object.entries(LABELS).map(([k, l]) => `${Number(res[k] ?? 0)} ${l}`);
-              if (res.weekly) parts.push("weekly report sent");
+              if (res.weekly) parts.push("weekly report included");
+              if (res.skipped) parts.splice(0, parts.length, String(res.skipped));
               return (
                 <div key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line/70 px-4 py-2 text-[13px] first:border-0">
                   <span className="w-36 shrink-0 text-muted">{fmtDateTime(r.ranAt)}</span>

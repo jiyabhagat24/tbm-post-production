@@ -724,7 +724,8 @@ export async function deleteClientLogin(id: string) {
 export async function runAutomationsNow(): Promise<DailyResult> {
   const me = await requireTeamUser();
   if (!isAdmin(me)) throw new Error("Only admins can run automations");
-  const r = await runDailyAutomations(`Run now by ${me.name}`, { weekly: true });
+  // Preview only: emails the admin digest to the person clicking; changes nothing.
+  const r = await runDailyAutomations(`Preview by ${me.name}`, { weekly: true, preview: { email: me.email, name: me.name } });
   revalidatePath("/", "layout");
   return r;
 }

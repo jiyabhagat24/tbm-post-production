@@ -14,19 +14,19 @@ export default function RunNowButton() {
         className="btn-primary"
         disabled={pending}
         onClick={() => {
-          if (!confirm("Run the daily automations now? This sends the real reminder emails and notifications.")) return;
+          if (!confirm("Email yourself a preview of today's admin digest? Nothing is changed and no one else gets an email.")) return;
           setMsg(null);
           start(async () => {
             try {
               const r = await runAutomationsNow();
-              setMsg(`Done: ${r.reminders} reminders, ${r.deadlineAlerts} deadline alerts, ${r.brandNudges} brand nudges, ${r.archived} archived`);
+              setMsg(r.digests ? `Preview sent to your inbox. At the next 8 AM run, ${r.reminders} people get update reminders and ${r.deadlineAlerts} get deadline alerts.` : "Nothing to report today, so no preview was sent.");
             } catch (e) {
               setMsg(e instanceof Error ? e.message : "Failed");
             }
           });
         }}
       >
-        <Play className="h-3.5 w-3.5" /> {pending ? "Running…" : "Run now"}
+        <Play className="h-3.5 w-3.5" /> {pending ? "Sending…" : "Preview digest"}
       </button>
     </div>
   );
