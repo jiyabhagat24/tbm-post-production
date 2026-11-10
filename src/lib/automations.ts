@@ -54,7 +54,7 @@ export async function runDailyAutomations(
   // Once a day only: if today's scheduled run already emailed, don't email again.
   if (!preview) {
     const ran = await prisma.automationRun.findFirst({
-      where: { createdAt: { gte: istMidnight(now) }, result: { contains: '"digests"' }, NOT: { result: { contains: '"skipped"' } } },
+      where: { ranAt: { gte: istMidnight(now) }, result: { contains: '"digests"' }, NOT: { result: { contains: '"skipped"' } } },
     });
     if (ran) {
       result.skipped = "Today's digests were already sent";
